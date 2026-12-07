@@ -19,13 +19,13 @@ pub struct Render {
     pub(crate) previous: Children,
     /// Children of this render, signed into the next snapshot.
     pub(crate) children: Children,
-    /// How many `child` calls ran.
-    pub(crate) count: usize,
+    /// How deep this component is nested; the page's root is 0.
+    pub(crate) depth: u8,
 }
 
 impl Render {
-    pub(crate) fn new(req: Arc<Req>, errors: Errors, previous: Children) -> Self {
-        Self { req, errors, previous, children: Children::new(), count: 0 }
+    pub(crate) fn new(req: Arc<Req>, errors: Errors, previous: Children, depth: u8) -> Self {
+        Self { req, errors, previous, children: Children::new(), depth }
     }
 
     /// The first error message of `field`.
