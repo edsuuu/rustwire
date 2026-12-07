@@ -1,4 +1,9 @@
-//! The axum adapter.
+//! O adaptador do axum 0.8.
+//!
+//! [`init`] define a chave uma vez, [`page`] atende GET e POST de um componente e [`assets`] serve o
+//! cliente. Um `route_layer` na rota protege a página e as atualizações. Para ler dados de
+//! autenticação numa action: `cx.host::<axum::http::request::Parts>().extensions`. Estado da
+//! aplicação chega do mesmo jeito, com uma camada `Extension`.
 
 use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
@@ -16,26 +21,27 @@ use crate::{Component, Error, MAX_BODY, Reply, Req, Result, VERSION};
 
 static KEY: OnceLock<Vec<u8>> = OnceLock::new();
 
-/// A host's own CSRF token, inserted as a request extension.
+/// O token de CSRF da própria aplicação, inserido como extensão da requisição. O cliente o devolve em
+/// `X-CSRF-TOKEN`.
 #[derive(Debug, Clone)]
 pub struct CsrfToken(pub String);
 
-/// Sets the signing key, once.
+/// Define a chave de assinatura, uma única vez.
 ///
 /// # Panics
 ///
-/// Panics when the key is shorter than 32 bytes or on a second call.
+/// Quando a chave tem menos de 32 bytes ou numa segunda chamada.
 pub fn init(key: &[u8]) {
     assert!(key.len() >= 32, "the rust-wire key needs at least 32 bytes");
     assert!(KEY.set(key.to_vec()).is_ok(), "`rust_wire::axum::init` was called twice");
 }
 
-/// GET renders `C`, POST updates it. With router state: `page::<C>().with_state(())`.
+/// GET renderiza `C`, POST o atualiza. Num router com estado use `page::<C>().with_state(())`.
 pub fn page<C: Component>() -> MethodRouter {
     get(show::<C>).post(act::<C>).layer(DefaultBodyLimit::max(MAX_BODY))
 }
 
-/// `GET /_rw/{version}/{file}`. Merge it at the root of the app, not inside a nested router.
+/// `GET /_rw/{version}/{file}`. Faça o `merge` no router raiz, não dentro de um router aninhado.
 pub fn assets<S: Clone + Send + Sync + 'static>() -> Router<S> {
     Router::new().route("/_rw/{version}/{file}", get(asset))
 }

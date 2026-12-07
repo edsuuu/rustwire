@@ -9,18 +9,18 @@ use serde_json::{Map, Value, json};
 
 use crate::{Error, Errors, Result};
 
-/// One dispatched event, as sent to the browser.
+/// Um evento disparado, como é enviado ao navegador.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Dispatch {
-    /// Event name.
+    /// Nome do evento.
     pub event: String,
-    /// Arguments of the listeners.
+    /// Argumentos dos ouvintes.
     pub args: Value,
-    /// `None` = every listener, `"self"`, or a component name.
+    /// `None` = todos os ouvintes, `"self"`, ou o nome de um componente.
     pub to: Option<String>,
 }
 
-/// What an action, hook, or `mount` can do besides changing the component's own state.
+/// O que uma action, um hook ou o `mount` podem fazer além de mudar o estado do componente.
 pub struct Ctx {
     pub(crate) id: String,
     pub(crate) host_request: Arc<dyn Any + Send + Sync>,
@@ -41,33 +41,33 @@ impl Ctx {
         Self::new(String::new(), Arc::new(()), Errors::new())
     }
 
-    /// The component's id.
+    /// O id do componente.
     pub fn id(&self) -> &str {
         &self.id
     }
 
-    /// The adapter's request.
+    /// A requisição do adaptador: `http::request::Parts` no axum, `laravel::http::Request` no laravel.
     ///
     /// # Panics
     ///
-    /// Panics when `T` is not the type the adapter stores.
+    /// Quando `T` não é o tipo que o adaptador guarda.
     pub fn host<T: Any>(&self) -> &T {
         self.host_request
             .downcast_ref()
             .unwrap_or_else(|| panic!("`cx.host::<{}>()`: the host request is of another type", type_name::<T>()))
     }
 
-    /// Sends `event` to every listener on the page.
+    /// Envia `event` a todos os ouvintes da página.
     pub fn dispatch(&mut self, event: &str, args: impl Serialize) {
         self.push(event, args, None);
     }
 
-    /// Sends `event` to the listeners of the components called `component`.
+    /// Envia `event` aos ouvintes dos componentes chamados `component`.
     pub fn dispatch_to(&mut self, component: &str, event: &str, args: impl Serialize) {
         self.push(event, args, Some(component));
     }
 
-    /// Sends `event` to this component only.
+    /// Envia `event` só para este componente.
     pub fn dispatch_self(&mut self, event: &str, args: impl Serialize) {
         self.push(event, args, Some("self"));
     }
@@ -80,50 +80,50 @@ impl Ctx {
         self.dispatches.push(Dispatch { event: event.to_owned(), args, to: to.map(str::to_owned) });
     }
 
-    /// Navigates the browser to `url`.
+    /// Leva o navegador para `url`.
     pub fn redirect(&mut self, url: impl Into<String>) {
         self.redirect = Some(url.into());
     }
 
-    /// Keeps the DOM as it is after this request.
+    /// Deixa o DOM como está depois desta requisição.
     pub fn skip_render(&mut self) {
         self.skip_render = true;
     }
 
-    /// Adds a message to `field`'s errors.
+    /// Acrescenta uma mensagem aos erros de `field`.
     pub fn add_error(&mut self, field: &str, message: impl Into<String>) {
         self.errors.entry(field.to_owned()).or_default().push(message.into());
     }
 
-    /// Replaces every error.
+    /// Substitui todos os erros.
     pub fn set_errors(&mut self, errors: Errors) {
         self.errors = errors;
     }
 
-    /// Removes every error.
+    /// Remove todos os erros.
     pub fn clear_errors(&mut self) {
         self.errors.clear();
     }
 
-    /// The error bag.
+    /// Os erros atuais.
     pub fn errors(&self) -> &Errors {
         &self.errors
     }
 
-    /// Whether there is any error.
+    /// Se há algum erro.
     pub fn has_errors(&self) -> bool {
         !self.errors.is_empty()
     }
 }
 
-/// The parameters of one call: positional (a JSON array) or named (a JSON object).
+/// Os parâmetros de uma chamada: posicionais (array JSON) ou nomeados (objeto JSON).
 pub struct Args {
     positional: std::vec::IntoIter<Value>,
     named: Option<Map<String, Value>>,
 }
 
 impl Args {
-    /// Wraps the JSON arguments of a call.
+    /// Envolve os argumentos JSON de uma chamada.
     pub fn new(args: Value) -> Self {
         let (positional, named) = match args {
             Value::Object(named) => (Vec::new(), Some(named)),
@@ -134,11 +134,11 @@ impl Args {
         Self { positional: positional.into_iter(), named }
     }
 
-    /// The next positional parameter, or the one called `name`. A missing parameter is `null`.
+    /// O próximo parâmetro posicional, ou o chamado `name`. Parâmetro ausente é `null`.
     ///
     /// # Errors
     ///
-    /// Status 422 when the value does not fit `T`.
+    /// Status 422 quando o valor não cabe em `T`.
     pub fn take<T: DeserializeOwned>(&mut self, name: &str) -> Result<T> {
         let value = match &mut self.named {
             Some(named) => named.remove(name),

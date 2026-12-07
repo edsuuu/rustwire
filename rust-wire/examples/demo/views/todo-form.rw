@@ -1,0 +1,5 @@
+<form rw:submit="save">
+    <label>New todo <input rw:model="title" maxlength="100"></label>
+    @error("title")<p class="error">{{ message }}</p>@enderror
+    <button type="submit">Add</button>
+</form>

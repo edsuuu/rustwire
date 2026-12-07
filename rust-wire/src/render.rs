@@ -11,7 +11,7 @@ use crate::{BoxFuture, Component, Errors, Req, Result, engine};
 /// `tag name, component id` of each nested component, by key.
 pub(crate) type Children = BTreeMap<String, (String, String)>;
 
-/// The state of one component's render.
+/// O estado da renderização de um componente.
 pub struct Render {
     pub(crate) req: Arc<Req>,
     pub(crate) errors: Errors,
@@ -28,12 +28,12 @@ impl Render {
         Self { req, errors, previous, children: Children::new(), depth }
     }
 
-    /// The first error message of `field`.
+    /// A primeira mensagem de erro de `field`.
     pub fn error(&self, field: &str) -> Option<&str> {
         self.errors.get(field)?.first().map(String::as_str)
     }
 
-    /// Renders the nested component `C` under `key`.
+    /// Renderiza o componente filho `C` sob a chave `key`.
     pub fn child<'a, C: Component>(
         &'a mut self,
         out: &'a mut String,
@@ -44,7 +44,7 @@ impl Render {
     }
 }
 
-/// HTML-escapes `& < > " '`.
+/// Escapa `& < > " '` para HTML.
 pub fn escape(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for c in text.chars() {
@@ -60,8 +60,8 @@ pub fn escape(text: &str) -> String {
     out
 }
 
-/// JSON text, for action arguments: `rw:click="pick({{ rust_wire::json(&id) }})"`.
-/// A value that cannot be serialized is `null`.
+/// Texto JSON, para argumentos de actions: `rw:click="pick({{ rust_wire::json(&id) }})"`.
+/// Um valor que não pode ser serializado vira `null`.
 pub fn json(value: &impl Serialize) -> String {
     serde_json::to_string(value).unwrap_or_else(|_| "null".to_owned())
 }

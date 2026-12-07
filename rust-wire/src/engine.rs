@@ -12,7 +12,7 @@ use crate::render::Children;
 use crate::{Actions, Args, BoxFuture, Component, Ctx, Dispatch, Error, Errors, Render, Reply, Req, Result};
 use crate::{UpdateFn, escape, snapshot};
 
-/// `update` answers 413 above it; adapters also cap the read.
+/// Acima disso `update` responde 413; os adaptadores também limitam a leitura.
 pub const MAX_BODY: usize = 256 * 1024;
 pub(crate) const MAX_NESTING: u8 = 8;
 // Each component, update and call costs a pass over a state.
@@ -111,7 +111,7 @@ pub(crate) fn redirect_of(mut error: Error) -> Result<String> {
     }
 }
 
-/// The page GET.
+/// O GET da página: monta `C` e devolve o documento.
 pub async fn page<C: Component>(req: Req, params: Map<String, Value>) -> Result<Reply> {
     let req = Arc::new(req);
     let mounted = match mount::<C>(&req, params, 0).await {
@@ -124,7 +124,7 @@ pub async fn page<C: Component>(req: Req, params: Map<String, Value>) -> Result<
     })
 }
 
-/// The update POST.
+/// O POST de atualização dos componentes da página de `C`.
 pub async fn update<C: Component>(req: Req, body: &[u8]) -> Result<Reply> {
     if body.len() > MAX_BODY {
         return Err(Error::http(413, "The request is too large."));

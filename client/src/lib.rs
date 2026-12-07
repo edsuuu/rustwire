@@ -185,13 +185,11 @@ fn write(element: &Element, value: &Value) {
     }
 }
 
-fn set_models(root: &Element, sent: &[(Element, Option<Value>)]) {
+/// Fills the models from the state, except the `edited` ones.
+fn set_models(root: &Element, edited: &[Element]) {
     let state = state(root);
-    let active = document().active_element();
     for element in owned(root, MODELS) {
-        let typed_since = active.as_ref() == Some(&element)
-            && sent.iter().any(|(e, value)| *e == element && *value != read(&element));
-        if let Some(path) = model_path(&element).filter(|_| !typed_since) {
+        if let Some(path) = model_path(&element).filter(|_| !edited.contains(&element)) {
             write(&element, &state_at(&state, &path));
         }
     }
@@ -404,6 +402,10 @@ fn apply(mut flights: Vec<Flight>, components: &Array) {
             a.in_flight = false;
         });
     }
+    // What the user changed while the request was out is theirs. Read before the morph, which may
+    // itself change a value.
+    let edited: Vec<Element> =
+        flights.iter().flat_map(|f| &f.sent).filter(|(e, sent)| read(e) != *sent).map(|(e, _)| e.clone()).collect();
     // `in_flight` stays set while the DOM changes, so events fired by it only queue.
     for (flight, component) in flights.iter_mut().zip(components.iter()) {
         if let Some(root) = get(&component, "html").as_string().and_then(|h| morph::morph_root(&flight.root, &h)) {
@@ -415,7 +417,7 @@ fn apply(mut flights: Vec<Flight>, components: &Array) {
     }
     adopt();
     for (flight, component) in flights.iter().zip(components.iter()) {
-        set_models(&flight.root, &flight.sent);
+        set_models(&flight.root, &edited);
         update_query(&get(&component, "query"));
         let dispatch = get(&component, "dispatch");
         if Array::is_array(&dispatch) {

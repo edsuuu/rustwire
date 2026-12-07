@@ -1,0 +1,1 @@
+<p>{{ self.name }}: <output>{{ self.count }}</output> <button rw:click="increment">+1</button></p>

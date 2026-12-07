@@ -1,0 +1,9 @@
+<div>
+    @rw(TodoForm, key = "form")
+    <p>Total: {{ self.todos.len() }}</p>
+    <ul>
+        @foreach(todo in &self.todos)
+            <li rw:key="todo-{{ todo.id }}">{{ todo.title }} <button rw:click="remove({{ todo.id }})">Remove</button></li>
+        @endforeach
+    </ul>
+</div>

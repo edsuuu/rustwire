@@ -1,0 +1,4 @@
+<div>
+    <p>Only visible with the login cookie.</p>
+    <button rw:click="publish">Publish and go home</button>
+</div>

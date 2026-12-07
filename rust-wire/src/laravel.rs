@@ -1,4 +1,50 @@
-//! The laravel-rust adapter.
+//! O adaptador do laravel-rust 0.2.
+//!
+//! Não há `init`: a chave de assinatura é a `APP_KEY`, e o token de CSRF da sessão é enviado
+//! automaticamente (o middleware do framework também roda). Os arquivos do cliente são servidos em
+//! `/vendor/rust-wire`, e a aplicação precisa estar na raiz do domínio. Numa action,
+//! `cx.host::<laravel::http::Request>()` devolve a requisição, e `?` funciona com `laravel::Result`.
+//! Erros que não são de validação voltam ao framework (páginas de erro e status).
+//!
+//! ```no_run
+//! use laravel::validation::Validate;
+//! use laravel::{Application, routing::Router};
+//! use rust_wire::laravel::{Provider, Routes, page, validate};
+//! use rust_wire::{Component, Ctx, Result};
+//! use serde::{Deserialize, Serialize};
+//!
+//! #[derive(Default, Serialize, Deserialize, Validate, Component)]
+//! #[rw(inline = r#"<form rw:submit="send"><input rw:model="email">
+//!     @error("email")<p>{{ message }}</p>@enderror<button>Enviar</button></form>"#)]
+//! struct Contact {
+//!     #[validate(required, email)]
+//!     email: String,
+//! }
+//!
+//! #[rust_wire::actions]
+//! impl Contact {
+//!     pub async fn send(&mut self, cx: &mut Ctx) -> Result {
+//!         validate(cx, &*self).await?; // preenche os erros e interrompe a action
+//!         self.email.clear();
+//!         Ok(())
+//!     }
+//! }
+//!
+//! fn web(route: &mut Router) {
+//!     route.rw("/contact", page::<Contact>); // GET e POST, com o middleware `web`
+//! }
+//!
+//! fn main() -> std::process::ExitCode {
+//!     Application::configure()
+//!         .with_providers(|providers| {
+//!             providers.add(Provider);
+//!         })
+//!         .with_routing(|routing, _| {
+//!             routing.web(web);
+//!         })
+//!         .run()
+//! }
+//! ```
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -16,7 +62,7 @@ use crate::{Component, Ctx, Error, Errors, Reply, Req, Result};
 // ponytail: an app served under a sub-path needs the prefix here
 const ASSETS: &str = "/vendor/rust-wire";
 
-/// Serves the client assets.
+/// Serve os arquivos do cliente.
 pub struct Provider;
 
 impl ServiceProvider for Provider {
@@ -25,9 +71,9 @@ impl ServiceProvider for Provider {
     }
 }
 
-/// `route.rw(uri, rust_wire::laravel::page::<C>)`.
+/// Rotas de componentes: `route.rw(uri, rust_wire::laravel::page::<C>)`.
 pub trait Routes {
-    /// Registers GET and POST.
+    /// Registra GET e POST.
     fn rw<H, T>(&mut self, uri: &str, handler: H) -> &mut Route
     where
         H: Handler<T>,
@@ -45,7 +91,7 @@ impl Routes for Router {
     }
 }
 
-/// The handler of a component's page and updates.
+/// O handler da página e das atualizações de um componente.
 pub async fn page<C: Component>(
     Params(params): Params<HashMap<String, String>>,
     request: Request,
@@ -97,14 +143,14 @@ fn into_laravel(error: Error) -> ::laravel::Error {
     }
 }
 
-/// Fills the error bag from `#[derive(Validate)]` and stops the action when invalid.
+/// Preenche os erros a partir de `#[derive(Validate)]` e interrompe a action se houver algum.
 pub async fn validate<T: Validate + Sync>(cx: &mut Ctx, component: &T) -> Result {
     let errors = errors_of(component).await?;
     cx.set_errors(errors.clone());
     stop_if_any(errors)
 }
 
-/// [`validate`] for one field (and `field.*`).
+/// [`validate`] para um só campo (e `campo.*`).
 pub async fn validate_only<T: Validate + Sync>(cx: &mut Ctx, component: &T, field: &str) -> Result {
     let nested = format!("{field}.");
     let of_field = |key: &String| key == field || key.starts_with(&nested);

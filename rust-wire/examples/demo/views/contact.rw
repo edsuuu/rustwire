@@ -1,0 +1,11 @@
+<form rw:submit="send" novalidate>
+    @if(self.sent)<p role="status">Message sent.</p>@endif
+    <label>Name <input type="text" rw:model="name"></label>
+    @error("name")<p class="error">{{ message }}</p>@enderror
+    <label>Email <input type="email" rw:model.blur="email"></label>
+    @error("email")<p class="error">{{ message }}</p>@enderror
+    <label>Message <textarea rw:model="message"></textarea></label>
+    @error("message")<p class="error">{{ message }}</p>@enderror
+    <button type="submit" rw:loading.attr="disabled">Send</button>
+    <span rw:loading>Sending...</span>
+</form>

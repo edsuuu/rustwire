@@ -1,0 +1,5 @@
+<div>
+    <p>Two nested components, each with its own state.</p>
+    @rw(Tally, key = "first", name = "First")
+    @rw(Tally, key = "second", name = "Second")
+</div>

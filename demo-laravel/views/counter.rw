@@ -1,0 +1,5 @@
+<div>
+    <output>{{ self.count }}</output>
+    <button rw:click="decrement">-</button>
+    <button rw:click="increment">+</button>
+</div>

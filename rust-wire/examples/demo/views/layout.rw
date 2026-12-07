@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }}</title>
+    <style>
+        body { font: 16px system-ui, sans-serif; max-width: 36rem; margin: 2rem auto; padding: 0 1rem; }
+        label { display: block; margin: .5rem 0; }
+        .error { color: #b00020; }
+    </style>
+</head>
+<body>
+    <nav><a href="/">Home</a> | <a href="/counter/2">Counter</a> | <a href="/contact">Contact</a> | <a href="/todos">Todos</a> | <a href="/login">Login</a> | <a href="/admin">Admin</a></nav>
+    <h1>{{ title }}</h1>
+    {!! body !!}
+</body>
+</html>
