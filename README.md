@@ -10,6 +10,9 @@ Requer Rust 1.99 ou mais novo.
 
 ## Começo rápido (axum)
 
+> Enquanto o pacote não estiver no crates.io, use
+> `rust-wire = { git = "https://github.com/edsuuu/rustwire" }` no lugar de `"0.1"`.
+
 ```toml
 [dependencies]
 rust-wire = "0.1"
