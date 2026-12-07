@@ -1,0 +1,19 @@
+[package]
+name = "rust-wire-macros"
+description = "Procedural macros of rust-wire."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+# repository = "<owner fills URL>"
+readme = "README.md"
+keywords = ["web", "html", "reactive", "components", "templates"]
+categories = ["web-programming", "template-engine"]
+
+[lib]
+proc-macro = true
+
+[dependencies]
+syn = { version = "2", features = ["full"] }
+quote = "1"
+proc-macro2 = "1"

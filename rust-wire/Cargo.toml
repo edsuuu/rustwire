@@ -1,0 +1,39 @@
+[package]
+name = "rust-wire"
+description = "Server-rendered reactive components for any Rust web app."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+# repository = "<owner fills URL>"
+readme = "README.md"
+keywords = ["web", "html", "reactive", "components", "wasm"]
+categories = ["web-programming", "wasm"]
+include = ["src/**", "assets/**", "examples/**", "tests/**", "README.md", "LICENSE"]
+
+[package.metadata.docs.rs]
+all-features = true
+
+[features]
+default = ["axum"]
+axum = ["dep:axum"]
+laravel = ["dep:laravel-rust"]
+
+[dependencies]
+rust-wire-macros = { version = "=0.1.0", path = "../rust-wire-macros" }
+serde.workspace = true
+serde_json.workspace = true
+hmac = "0.13"
+sha2 = "0.11"
+hex = "0.4"
+form_urlencoded = "1"
+axum = { version = "0.8", optional = true }
+laravel-rust = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net"] }
+tower = { version = "0.5", features = ["util"] }
+
+[[example]]
+name = "demo"
+required-features = ["axum"]

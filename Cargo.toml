@@ -1,0 +1,21 @@
+[workspace]
+resolver = "3"
+members = ["rust-wire", "rust-wire-macros", "demo-laravel"]
+exclude = ["client"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+
+[workspace.dependencies]
+laravel-rust = { version = "0.2", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
