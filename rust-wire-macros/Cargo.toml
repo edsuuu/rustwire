@@ -17,3 +17,8 @@ proc-macro = true
 syn = { version = "2", features = ["full"] }
 quote = "1"
 proc-macro2 = "1"
+
+# For the doctests only: path-only, so it is left out of the published manifest.
+[dev-dependencies]
+rust-wire = { path = "../rust-wire" }
+serde = { version = "1", features = ["derive"] }

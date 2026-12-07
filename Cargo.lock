@@ -2480,6 +2480,8 @@ version = "0.1.0"
 dependencies = [
  "proc-macro2",
  "quote",
+ "rust-wire",
+ "serde",
  "syn 2.0.119",
 ]
 
