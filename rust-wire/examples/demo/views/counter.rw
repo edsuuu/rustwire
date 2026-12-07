@@ -1,7 +1,0 @@
-<div>
-    <p><output>{{ self.count }}</output> <small>doubled {{ self.doubled() }}</small></p>
-    <button rw:click="increment">+{{ self.step }}</button>
-    <button rw:click="add(10)">+10</button>
-    <label>Label <input rw:model.live="label"></label>
-    <p>Echo: {{ self.label }}</p>
-</div>

@@ -1,0 +1,24 @@
+[package]
+name = "rust-wire-laravel"
+description = "ALPHA (experimental): laravel-rust adapter of rust-wire."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords = ["web", "html", "reactive", "components", "laravel"]
+categories = ["web-programming"]
+# `assets` is a link to the core's client build; packaging copies the files.
+include = ["src/**", "assets/**", "tests/**", "README.md", "LICENSE"]
+
+[dependencies]
+rust-wire.workspace = true
+laravel-rust.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+serde.workspace = true
+
+[lints]
+workspace = true

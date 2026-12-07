@@ -1,19 +1,35 @@
 [workspace]
 resolver = "3"
-members = ["rust-wire", "rust-wire-macros", "demo-laravel"]
-exclude = ["client"]
+members = [
+    "crates/rust-wire",
+    "crates/rust-wire-macros",
+    "crates/rust-wire-axum",
+    "crates/rust-wire-laravel",
+    "examples/axum-app",
+    "examples/laravel-app",
+]
+exclude = ["crates/rust-wire-client"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0-alpha.1"
 edition = "2024"
 rust-version = "1.99"
 license = "MIT"
 repository = "https://github.com/edsuuu/rustwire"
 
 [workspace.dependencies]
+rust-wire = { version = "=0.2.0-alpha.1", path = "crates/rust-wire" }
+rust-wire-axum = { version = "=0.2.0-alpha.1", path = "crates/rust-wire-axum" }
+rust-wire-laravel = { version = "=0.2.0-alpha.1", path = "crates/rust-wire-laravel" }
+rust-wire-macros = { version = "=0.2.0-alpha.1", path = "crates/rust-wire-macros" }
+axum = "0.8"
 laravel-rust = { version = "0.2", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net"] }
+
+[workspace.lints.clippy]
+min_ident_chars = "warn"
 
 [profile.dev]
 debug = "line-tables-only"

@@ -1,0 +1,27 @@
+[package]
+name = "rust-wire"
+description = "ALPHA (experimental): server-rendered reactive components for Rust web apps."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "../../README.md"
+keywords = ["web", "html", "reactive", "components", "wasm"]
+categories = ["web-programming", "wasm"]
+include = ["src/**", "assets/**", "tests/**", "README.md", "LICENSE"]
+
+[dependencies]
+rust-wire-macros.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+hmac = "0.13"
+sha2 = "0.11"
+hex = "0.4"
+form_urlencoded = "1"
+
+[dev-dependencies]
+tokio.workspace = true
+
+[lints]
+workspace = true

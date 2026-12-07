@@ -1,0 +1,1 @@
+<div><output>{{ self.count }}</output>@error("label")<em>{{ message }}</em>@rw(Row, label = message)@enderror@foreach(index in 0..self.count)@rw(Row, key = index, label = index)@endforeach</div>

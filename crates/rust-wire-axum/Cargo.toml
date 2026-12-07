@@ -1,0 +1,24 @@
+[package]
+name = "rust-wire-axum"
+description = "ALPHA (experimental): axum adapter of rust-wire."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords = ["web", "html", "reactive", "components", "axum"]
+categories = ["web-programming"]
+
+[dependencies]
+rust-wire.workspace = true
+axum.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+serde.workspace = true
+tokio.workspace = true
+tower = { version = "0.5", features = ["util"] }
+
+[lints]
+workspace = true

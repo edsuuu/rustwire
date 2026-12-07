@@ -1,0 +1,4 @@
+<ul>{{-- @if(false) --}}
+@if(count > 1)<li>many</li>@elseif(count == 1)<li>one</li>@else<li>none</li>@endif
+@foreach((index, item) in items.iter().enumerate())<li>{{ index }} {{ item }}</li>@endforeach
+</ul>
